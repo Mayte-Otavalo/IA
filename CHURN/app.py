@@ -4,19 +4,55 @@ Ejecutar desde esta carpeta:  streamlit run app.py
 """
 from __future__ import annotations
 
+import base64
+import io
 import logging
 from pathlib import Path
 from urllib.parse import quote
 
 import streamlit as st
+from PIL import Image
 
 import components as c
 import core
 
 HERE = Path(__file__).resolve().parent
+BG_IMAGE = HERE / "imagen de fondo.png"
 log = logging.getLogger("retentel")
 if not log.handlers:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logging.getLogger("asyncio").setLevel(logging.CRITICAL)
+
+
+@st.cache_resource(show_spinner=False)
+def hero_data_uri() -> str:
+    """Carga 'imagen de fondo.png' optimizada en JPEG base64 (o hero.svg como respaldo)."""
+    if BG_IMAGE.exists():
+        with Image.open(BG_IMAGE) as im:
+            rgb = im.convert("RGB")
+            rgb.thumbnail((1440, 900), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=80, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}"
+    hero = quote((HERE / "static" / "hero.svg").read_text(encoding="utf-8"))
+    return f"data:image/svg+xml;charset=utf-8,{hero}"
+
+
+for _opt, _val in (
+    ("theme.base", "light"),
+    ("theme.primaryColor", "#0A72EF"),
+    ("theme.backgroundColor", "#FFFFFF"),
+    ("theme.secondaryBackgroundColor", "#F6F9FC"),
+    ("theme.textColor", "#0B5ED7"),
+    ("theme.dataframeHeaderBackgroundColor", "#EEF5FC"),
+    ("theme.dataframeHeaderTextColor", "#0B5ED7"),
+    ("theme.dataframeBorderColor", "#DCE7F3"),
+):
+    try:
+        st._config.set_option(_opt, _val)
+    except Exception:  # noqa: BLE001
+        pass
 
 st.set_page_config(
     page_title="RetenTel AI · Retención de clientes",
@@ -27,9 +63,12 @@ st.set_page_config(
 )
 
 css = (HERE / "static" / "style.css").read_text(encoding="utf-8")
-hero = quote((HERE / "static" / "hero.svg").read_text(encoding="utf-8"))
 st.markdown(
-    f'<style>:root{{--hero-img:url("data:image/svg+xml;charset=utf-8,{hero}")}}\n{css}</style>',
+    '<style>\n'
+    '@import url("https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap");\n'
+    f':root{{--hero-img:url("{hero_data_uri()}")}}\n'
+    f'{css}\n'
+    '</style>',
     unsafe_allow_html=True,
 )
 st.session_state.setdefault("alert", core.ALERT_DEFAULT)

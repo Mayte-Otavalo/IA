@@ -87,11 +87,45 @@ def missing_assets() -> list[str]:
 
 # ---------- carga ----------
 
+class _RemainderColsList(list):
+    """Compatibilidad con pipelines guardados en scikit-learn <= 1.6 al cargarlos en scikit-learn >= 1.7."""
+
+
+def _patch_sklearn_compat(obj) -> None:
+    """Rellena atributos internos que cambiaron de nombre entre versiones de scikit-learn (p. ej. _fill_dtype)."""
+    from sklearn.impute import SimpleImputer
+
+    stack = [obj]
+    seen: set[int] = set()
+    while stack:
+        cur = stack.pop()
+        if id(cur) in seen:
+            continue
+        seen.add(id(cur))
+        if isinstance(cur, SimpleImputer) and not hasattr(cur, "_fill_dtype"):
+            if hasattr(cur, "_fit_dtype"):
+                cur._fill_dtype = cur._fit_dtype
+            elif hasattr(cur, "statistics_"):
+                cur._fill_dtype = cur.statistics_.dtype
+        if hasattr(cur, "__dict__"):
+            stack.extend(cur.__dict__.values())
+        elif isinstance(cur, (list, tuple)):
+            stack.extend(cur)
+        elif isinstance(cur, dict):
+            stack.extend(cur.values())
+
+
 @lru_cache(maxsize=1)
 def load_model():
+    import sklearn.compose._column_transformer as ct
+
+    if not hasattr(ct, "_RemainderColsList"):
+        ct._RemainderColsList = _RemainderColsList
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # aviso de versión de scikit-learn al cargar el pickle
-        return joblib.load(MODEL_PATH)
+        model = joblib.load(MODEL_PATH)
+    _patch_sklearn_compat(model)
+    return model
 
 
 @lru_cache(maxsize=1)

@@ -6,6 +6,7 @@ venv/
 
 # Secretos locales: credenciales y direcciones de correo
 .streamlit/secrets.toml
+.streamlit/secrets.tom
 
 # El notebook trae un token de TabPFN escrito en el código. Revóquelo y limpie el notebook antes de subirlo.
 notebooks/

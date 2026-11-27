@@ -20,7 +20,7 @@ P_SISTEMA = "views/sistema.py"
 
 LEVEL_COLOR = {"Alto": "#DF1B41", "Medio": "#B25E09", "Bajo": "#108C3D"}
 UP, DOWN = "#DF1B41", "#108C3D"  # sube el riesgo / baja el riesgo
-FONT = "'RetenSans', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif"
+FONT = "'Rethink Sans', sans-serif"
 
 _ICON_PATHS = {
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
@@ -195,8 +195,21 @@ def shell() -> None:
 
 
 def footer() -> None:
-    st.html(f'<div class="foot">RetenTel AI · {html.escape(core.model_card()["classifier"].replace("Classifier", ""))} · '
-            "IBM Telco Customer Churn, 7.043 clientes</div>")
+    clf = html.escape(core.model_card()["classifier"].replace("Classifier", ""))
+    auc = core.load_metadata().get("champion_metrics", {}).get("ROC_AUC")
+    auc_txt = num(auc, 3) if auc else "—"
+    st.html(
+        '<div class="foot">'
+        '<div class="foot-grid">'
+        '<div class="foot-col"><b>RetenTel AI · Inteligencia de Retención</b>'
+        '<span>Plataforma integral de predicción de abandono, simulación de ciclo de vida y orquestación de campañas personalizadas.</span></div>'
+        f'<div class="foot-col"><b>Motor Predictivo</b><span>Modelo campeón: {clf} · ROC AUC {auc_txt} · 19 variables de comportamiento y contrato.</span></div>'
+        '<div class="foot-col"><b>Base de Referencia</b><span>IBM Telco Customer Churn · 7.043 clientes auditados · Partición estratificada 80/20.</span></div>'
+        '</div>'
+        f'<div class="foot-bar"><span>RetenTel AI · {clf} · IBM Telco Customer Churn, 7.043 clientes</span>'
+        f'<span>Umbral activo: {alert_threshold():.0%} · Arquitectura de decisión en tiempo real</span></div>'
+        '</div>'
+    )
 
 
 def page_header(title: str, lead: str = "", crumb: str = "", chip: bool = True, tag: str = "", tag_ok: bool = True) -> None:
@@ -206,7 +219,11 @@ def page_header(title: str, lead: str = "", crumb: str = "", chip: bool = True, 
     else:
         chip_html = f'<div class="chip"><i></i>Umbral de alerta <b>{alert_threshold():.0%}</b></div>' if chip else ""
     lead_html = f"<p>{html.escape(lead)}</p>" if lead else ""
-    st.html(f'<div class="page-head"><div><h1>{html.escape(title)}</h1>{lead_html}</div>{chip_html}</div>')
+    crumb_txt = html.escape(crumb) if crumb else "RETENTEL AI · SUITE DE RETENCIÓN"
+    st.html(
+        f'<div class="page-head"><div><span class="eyebrow">{crumb_txt}</span>'
+        f'<h1>{html.escape(title)}</h1>{lead_html}</div>{chip_html}</div>'
+    )
 
 
 def panel_head(title: str, meta: str = "") -> None:

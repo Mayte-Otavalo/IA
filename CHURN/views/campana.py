@@ -154,8 +154,15 @@ with st.container(key="panel_lista"):
         "Inversión": sel["costo"].to_numpy(),
         "Valor": sel["valor"].to_numpy(),
     })
+    styled_table = (
+        table.style
+        .set_properties(subset=["Cliente"], **{"background-color": "#FFFFFF", "color": "#0A72EF"})
+        .set_properties(subset=["Correo", "Plan", "Inversión"], **{"background-color": "#FFFFFF", "color": "#0B5ED7"})
+        .set_properties(subset=["Riesgo"], **{"background-color": "#FFFFFF", "color": "#E01E45"})
+        .set_properties(subset=["Con plan", "Valor"], **{"background-color": "#FFFFFF", "color": "#0E9F43"})
+    )
     st.dataframe(
-        table, hide_index=True, height=360,
+        styled_table, hide_index=True, height=360,
         column_config={
             "Cliente": st.column_config.TextColumn("Cliente", width="small"),
             "Correo": st.column_config.TextColumn("Correo", width="medium"),

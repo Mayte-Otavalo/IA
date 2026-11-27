@@ -98,12 +98,19 @@ with table_col:
         if shown.empty:
             c.empty_state("Sin clientes en este nivel", "Cambie el filtro para ver el resto de la lista.")
             st.stop()
+        styled_shown = (
+            shown.style
+            .set_properties(subset=["Cliente"], **{"background-color": "#FFFFFF", "color": "#0A72EF"})
+            .set_properties(subset=["Riesgo"], **{"background-color": "#FFFFFF", "color": "#E01E45"})
+            .set_properties(subset=["Palanca principal"], **{"background-color": "#FFFFFF", "color": "#0B5ED7"})
+            .set_properties(subset=["Baja (pts)"], **{"background-color": "#FFFFFF", "color": "#0E9F43"})
+        )
         event = st.dataframe(
-            shown, hide_index=True, height=440, key=f"cartera_tabla_{nivel}_{source}",
+            styled_shown, hide_index=True, height=440, key=f"cartera_tabla_{nivel}_{source}",
             on_select="rerun", selection_mode="single-row",
             column_config={
                 "Cliente": st.column_config.TextColumn("Cliente", width="small"),
-                "Riesgo": st.column_config.ProgressColumn("Riesgo", format="%.0f%%", min_value=0, max_value=100, width="small"),
+                "Riesgo": st.column_config.NumberColumn("Riesgo", format="%.0f%%", width="small"),
                 "Palanca principal": st.column_config.TextColumn("Palanca principal", width="large"),
                 "Baja (pts)": st.column_config.NumberColumn("Baja (pts)", format="−%.0f", width="small"),
             },

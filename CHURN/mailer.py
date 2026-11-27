@@ -96,7 +96,7 @@ def compose(nombre: str, tenure: int, offer: list[str], reply_to: str = "") -> t
         f'<a href="{html.escape(no_link)}" style="display:inline-block;color:{SLATE};text-decoration:none;font-size:14px;padding:12px 16px">No, gracias</a>'
         if reply_to else "")
     body = (
-        f'<div style="background:{PAPER};padding:28px 12px;font-family:\'Segoe UI\',Helvetica,Arial,sans-serif">'
+        f'<div style="background:{PAPER};padding:28px 12px;font-family:\'Rethink Sans\',sans-serif">'
         f'<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:8px;border:1px solid {LINE}" cellpadding="0" cellspacing="0">'
         f'<tr><td style="background:{INK};padding:18px 28px;border-radius:8px 8px 0 0;color:#fff;font-size:17px;font-weight:600;letter-spacing:.01em">{BRAND}</td></tr>'
         f'<tr><td style="padding:28px 28px 8px">'

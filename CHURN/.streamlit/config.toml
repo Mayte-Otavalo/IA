@@ -14,16 +14,13 @@ showErrorDetails = "none"
 [theme]
 base = "light"
 primaryColor = "#0A72EF"
-backgroundColor = "#F6F9FC"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#061B31"
-font = "RetenSans"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F6F9FC"
+textColor = "#0B5ED7"
+dataframeHeaderBackgroundColor = "#EEF5FC"
+dataframeHeaderTextColor = "#0B5ED7"
+dataframeBorderColor = "#DCE7F3"
 baseFontSize = 15
-baseRadius = "4px"
+baseRadius = "6px"
 borderColor = "#E5EDF5"
 showWidgetBorder = true
-
-[[theme.fontFaces]]
-family = "RetenSans"
-url = "app/static/fonts/source-sans-3-latin.woff2"
-weight = "200 900"

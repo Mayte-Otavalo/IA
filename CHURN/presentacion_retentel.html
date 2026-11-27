@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetenTel AI</title>
+  <style>
+    :root {
+      --navy: #061B31;
+      --navy-light: #0F2942;
+      --blue: #0A72EF;
+      --blue-soft: #EBF4FF;
+      --green: #108C3D;
+      --green-soft: #ECFDF3;
+      --red: #D92D20;
+      --red-soft: #FEF3F2;
+      --amber: #B45309;
+      --amber-soft: #FFFAEB;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #101828;
+      --muted: #475467;
+      --border: #D0D5DD;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--navy);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 36px 56px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(30px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.cover {
+      background: radial-gradient(circle at 50% 35%, #0A72EF33 0%, transparent 55%),
+                  linear-gradient(135deg, #061B31 0%, #0B2545 65%, #0F315C 100%);
+      color: #FFFFFF;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 64px 88px;
+    }
+
+    .cover-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .cover-logo {
+      width: 128px;
+      height: 128px;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.35));
+    }
+
+    .cover h1 {
+      font-size: 4.5rem;
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .cover h1 span {
+      color: #3B9BFF;
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+
+    .slide-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .slide-brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(6, 27, 49, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card.alert-red {
+      border-left: 6px solid var(--red);
+      background: #FFFDFD;
+    }
+
+    .card.alert-green {
+      border-left: 6px solid var(--green);
+      background: var(--green-soft);
+    }
+
+    .card.alert-blue {
+      border-left: 6px solid var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(6, 27, 49, 0.04);
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-card .kpi-val {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin: 4px 0;
+      color: var(--navy);
+    }
+
+    .kpi-card .kpi-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .text-red { color: var(--red) !important; }
+    .text-green { color: var(--green) !important; }
+    .text-blue { color: var(--blue) !important; }
+
+    ul.clean-list {
+      list-style: disc;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    ul.clean-list li {
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.data-table th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+
+    table.data-table th:first-child { border-top-left-radius: 8px; }
+    table.data-table th:last-child { border-top-right-radius: 8px; }
+
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.data-table tr.winner-row {
+      background: #ECFDF3;
+      font-weight: 700;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 8px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    .formula-box {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-family: 'Consolas', monospace;
+      text-align: center;
+      font-size: 1.05rem;
+      margin: 10px 0;
+    }
+
+    .qa-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(6, 27, 49, 0.04);
+    }
+
+    .qa-question {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .qa-answer {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .footer-nav {
+      height: 56px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: #CBD5E1;
+    }
+
+    .progress-wrap {
+      width: 180px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #38BDF8;
+      width: 12.5%;
+      transition: width 0.25s ease;
+    }
+
+    .nav-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-nav:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; background: #fff; }
+      .deck { height: auto; overflow: visible; }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+      .footer-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="deck" id="deck">
+
+    <!-- ==================== DIAPOSITIVA 0: PORTADA ==================== -->
+    <section class="slide cover active">
+      <div class="cover-brand">
+        <svg class="cover-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="9" fill="#0D253D" stroke="#3B9BFF" stroke-width="1"/>
+          <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+        </svg>
+        <h1>RetenTel <span>AI</span></h1>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 1: EL PROBLEMA ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Punto 1 - Diagnóstico Financiero</div>
+          <h2 class="slide-title">1. El Problema: Pérdida Anual del 26.54% de la Cartera</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Base Total Analizada</div>
+          <div class="kpi-val">7,043</div>
+          <div class="kpi-sub">5,174 retenidos | 1,869 bajas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tasa de Abandono (Churn)</div>
+          <div class="kpi-val text-red">26.54%</div>
+          <div class="kpi-sub">Pérdida anual de clientes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Aporte Promedio Mensual</div>
+          <div class="kpi-val">$64.76</div>
+          <div class="kpi-sub">ARPU mensual por cliente</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pérdida Directa Mensual</div>
+          <div class="kpi-val text-red">$121,040</div>
+          <div class="kpi-sub">Más de $1.45 Millones USD al año</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card alert-red">
+          <h3>La Magnitud del Problema en la Base de Datos</h3>
+          <ul class="clean-list">
+            <li>Se pierde el <strong>26.54% de los clientes</strong>: de los <strong>7,043 clientes</strong> de la base de datos, <strong>5,174</strong> permanecieron y <strong>1,869</strong> abandonaron la empresa.</li>
+            <li>En promedio cada cliente aporta un valor de <strong>$64.76 USD mensuales</strong> a la empresa.</li>
+            <li>Perder ese <strong>26.54%</strong> implica una pérdida directa de <strong>$121,040 USD mensuales</strong> (1,869 por $64.76).</li>
+            <li>La retención tradicional actúa tarde (cuando el cliente ya llamó a cancelar) y regala descuentos a ciegas.</li>
+          </ul>
+        </div>
+
+        <div class="card alert-green">
+          <div>
+            <h3>Nuestra Solución: RetenTel AI</h3>
+            <p style="font-size: 1.05rem; line-height: 1.55; color: var(--navy); font-weight: 600; margin-bottom: 18px;">
+              "Para resolver esto creamos <strong>RetenTel AI</strong>: un sistema que transforma la retención de un centro de costos reactivo en un <strong>motor prescriptivo y automatizado de protección de ingresos</strong>."
+            </p>
+          </div>
+          <div class="bar-group">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Clientes Retenidos (5,174)</span>
+                <span class="text-green">73.46%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 73.46%; background: var(--green);"></div>
+              </div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Clientes que Abandonan (1,869 | -$121,040/mes)</span>
+                <span class="text-red">26.54%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 26.54%; background: var(--red);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 2: POR QUE SE VAN (SHAP) ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Punto 2 - Explainable AI (XAI)</div>
+          <h2 class="slide-title">2. ¿Por qué abandonan la empresa los clientes?</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tabla de Factores Determinantes de Fuga (SHAP)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Variable / Razón Principal</th>
+                <th>Correlación SHAP</th>
+                <th>Impacto en el Cliente</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Internet por Fibra Óptica</strong></td>
+                <td>+0.9968</td>
+                <td><span class="badge badge-red">Dispara la Fuga</span></td>
+              </tr>
+              <tr>
+                <td><strong>2. Pago con Cheque Electrónico</strong></td>
+                <td>+0.9947</td>
+                <td><span class="badge badge-red">Dispara la Fuga</span></td>
+              </tr>
+              <tr>
+                <td><strong>3. Facturación Electrónica (Sin papel)</strong></td>
+                <td>+0.9926</td>
+                <td><span class="badge badge-red">Aumenta Riesgo</span></td>
+              </tr>
+              <tr>
+                <td><strong>4. Cargo Mensual Alto (MonthlyCharges)</strong></td>
+                <td>+0.8513</td>
+                <td><span class="badge badge-red">Aumenta Riesgo</span></td>
+              </tr>
+              <tr>
+                <td><strong>5. Antigüedad (Tenure en meses)</strong></td>
+                <td>-0.8652</td>
+                <td><span class="badge badge-green">Retiene al Cliente</span></td>
+              </tr>
+              <tr>
+                <td><strong>6. Contrato Anual (1 Año)</strong></td>
+                <td>-0.9575</td>
+                <td><span class="badge badge-green">Retiene al Cliente</span></td>
+              </tr>
+              <tr>
+                <td><strong>7. Contrato Bienal (2 Años)</strong></td>
+                <td>-0.9954</td>
+                <td><span class="badge badge-green">Máxima Retención</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Gráfico de Impulsores de Abandono vs. Retención</h3>
+          <div class="bar-group">
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Riesgo: Fibra Óptica + Cargo Mensual Alto sin Soporte</span>
+                <span class="text-red">+99.7% corr. riesgo</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 99%; background: var(--red);"></div></div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Riesgo: Pago Manual por Cheque Electrónico</span>
+                <span class="text-red">+99.5% corr. riesgo</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 96%; background: var(--red);"></div></div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Riesgo: Contrato Mes a Mes (Sin permanencia)</span>
+                <span class="text-red">Alta vulnerabilidad</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 92%; background: var(--red);"></div></div>
+            </div>
+
+            <div class="bar-item" style="margin-top: 10px;">
+              <div class="bar-header">
+                <span>Retención: Contrato a 2 Años (Fidelización estructural)</span>
+                <span class="text-green">-99.5% riesgo</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 99%; background: var(--green);"></div></div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Retención: Contrato a 1 Año</span>
+                <span class="text-green">-95.8% riesgo</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 95%; background: var(--green);"></div></div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-header">
+                <span>Retención: Mayor Antigüedad del Cliente (Tenure)</span>
+                <span class="text-green">-86.5% riesgo</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: 86%; background: var(--green);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 3: MODELO GANADOR NSGA-III ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Punto 3 - Optimización Multiobjetivo</div>
+          <h2 class="slide-title">3. Modelo Ganador: CatBoost Optimizado con NSGA-III</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Objetivo 1: F2-Score</div>
+          <div class="kpi-val text-green">Maximizar</div>
+          <div class="kpi-sub">Logrado: <strong>0.7352</strong> (Recall 84.76%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Objetivo 2: ROC-AUC</div>
+          <div class="kpi-val text-green">Maximizar</div>
+          <div class="kpi-sub">Logrado: <strong>0.8470</strong> (Mejor global)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Objetivo 3: Latencia</div>
+          <div class="kpi-val text-blue">Minimizar</div>
+          <div class="kpi-sub">Logrado: <strong>13.15 ms</strong> / 1k clientes</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Objetivo 4: Tamaño</div>
+          <div class="kpi-val text-blue">Minimizar</div>
+          <div class="kpi-sub">Logrado: <strong>19.0 KB</strong> en memoria</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Comparativa de Modelos en Conjunto de Prueba (Holdout 20%)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Modelo Evaluado</th>
+                <th>Recall</th>
+                <th>F2-Score</th>
+                <th>ROC-AUC</th>
+                <th>Brier</th>
+                <th>Latencia</th>
+                <th>Tamaño</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="winner-row">
+                <td>CatBoost + NSGA-III (Ganador)</td>
+                <td>84.76%</td>
+                <td>0.7352</td>
+                <td>0.8470</td>
+                <td>0.1731</td>
+                <td>13.15 ms</td>
+                <td>19.0 KB</td>
+              </tr>
+              <tr>
+                <td>Regresión Logística</td>
+                <td>83.68%</td>
+                <td>0.7341</td>
+                <td>0.8448</td>
+                <td>0.1739</td>
+                <td>26.01 ms</td>
+                <td>2.6 KB</td>
+              </tr>
+              <tr>
+                <td>CatBoost Base</td>
+                <td>80.00%</td>
+                <td>0.7195</td>
+                <td>0.8428</td>
+                <td>0.1616</td>
+                <td>28.68 ms</td>
+                <td>44.8 KB</td>
+              </tr>
+              <tr>
+                <td>TabPFN (Transformer)</td>
+                <td>34.31%</td>
+                <td>0.3778</td>
+                <td>0.8222</td>
+                <td>0.1672</td>
+                <td>11,965 ms</td>
+                <td>798.8 MB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card alert-blue">
+          <h3>Configuración del Campeón (NSGA-III)</h3>
+          <ul class="clean-list">
+            <li><strong>Profundidad (<code>depth</code>):</strong> <code>3</code> (árboles compactos y rápidos).</li>
+            <li><strong>Iteraciones (<code>iterations</code>):</strong> <code>125</code>.</li>
+            <li><strong>Tasa de aprendizaje (<code>learning_rate</code>):</strong> <code>0.032</code>.</li>
+            <li><strong>Regularización L2 (<code>l2_leaf_reg</code>):</strong> <code>9.18</code> (evita sobreajuste).</li>
+            <li>Detecta <strong>317 de los 374 clientes</strong> que abandonan en el conjunto de prueba aislado.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 4: ADASYN Y EL DILEMA COMERCIAL ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Punto 4 - Aprendizaje sobre Casos Difíciles</div>
+          <h2 class="slide-title">4. El Dilema de Retención: ADASYN + Prioridad en Recall y F2</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="grid-2-equal">
+        <div class="card alert-red">
+          <h3>El Problema Interesante del Negocio</h3>
+          <p style="font-size: 0.98rem; line-height: 1.5; margin-bottom: 14px;">
+            En una campaña de retención real existe una asimetría crítica de costos cuando no se distingue bien al cliente en riesgo:
+          </p>
+          <ul class="clean-list">
+            <li><strong>Riesgo 1 (Falso Negativo):</strong> No beneficiar a un cliente que <em>de verdad se va a ir</em> (se pierden $64.76/mes más $320 de costo de reemplazo CAC).</li>
+            <li><strong>Riesgo 2 (Fricción):</strong> Molestar innecesariamente a un cliente estable que no pensaba irse.</li>
+            <li><strong>Riesgo 3 (Falso Positivo):</strong> Desperdiciar presupuesto comercial en un cliente que no se iba a ir.</li>
+          </ul>
+        </div>
+
+        <div class="card alert-green">
+          <h3>Cómo lo Resolvemos: ADASYN + F2-Score</h3>
+          <ul class="clean-list">
+            <li><strong>ADASYN (Adaptive Synthetic Sampling):</strong> Genera ejemplos sintéticos concentrados específicamente en los <strong>datos más difíciles de detectar</strong> (clientes en la frontera ambigua entre quedarse e irse).</li>
+            <li>Equilibra el entrenamiento de <strong>1,495 a 4,122 casos de Churn</strong> (frente a 4,139 No-Churn).</li>
+            <li><strong>Priorización de Recall (84.76%) y F2-Score (0.7352):</strong> F2 pondera el Recall al <strong>doble que la Precisión (beta = 2)</strong> para asegurar que ninguna fuga silenciosa pase desapercibida.</li>
+          </ul>
+          <div class="formula-box">
+            F2 = (5 * Precision * Recall) / (4 * Precision + Recall) = 0.7352
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 5: BRIER SCORE Y CALIBRACION ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Punto 5 - Calibración Probabilística</div>
+          <h2 class="slide-title">5. Auditoría de Probabilidades con Brier Score (0.1731)</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <div class="card alert-blue">
+          <h3>¿Por qué es vital el Brier Score de 0.1731?</h3>
+          <div class="formula-box">
+            Brier Score = (1 / N) * Suma( (p_i - y_i)^2 ) = 0.1731
+          </div>
+          <p style="font-size: 1.05rem; line-height: 1.55; color: var(--navy); font-weight: 600; margin: 14px 0;">
+            "Además, auditamos la calidad de sus probabilidades con un <strong>Brier Score de 0.1731</strong>, garantizando que cuando el modelo dice <strong>'80% de riesgo'</strong>, esa probabilidad está calibrada con la realidad."
+          </p>
+          <ul class="clean-list">
+            <li>De cada 10 clientes marcados con 80% de probabilidad, aproximadamente 8 abandonarán si no se interviene.</li>
+            <li>Permite calcular el <strong>Valor Esperado Financiero</strong> exacto antes de invertir en una campaña.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Del Puntaje Calibrado a la Prescripción</h3>
+          <ul class="clean-list">
+            <li><strong>Umbral Interactivo de Alerta (40% por defecto):</strong> Finanzas decide a partir de qué probabilidad exacta se dispara la acción comercial.</li>
+            <li><strong>Motor Contrafactual (What-If):</strong> Evalúa qué cambio mínimo (migrar a contrato anual, añadir soporte técnico o cambiar a pago automático) baja la probabilidad calibrada a zona segura.</li>
+            <li><strong>Despacho Automático SMTP:</strong> Envía el plan prescriptivo personalizado por correo electrónico desde la plataforma.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 6: PREGUNTAS METODOLOGICAS ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Justificación Técnica</div>
+          <h2 class="slide-title">6. Decisiones de Modelado y Validación</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="qa-box">
+        <div class="qa-question">
+          <span>Pregunta 1: ¿Por qué eligieron CatBoost + NSGA-III si la Regresión Logística tenía un F2 parecido (0.7341 vs 0.7352)?</span>
+        </div>
+        <div class="qa-answer">
+          <strong>Tres razones técnicas contundentes:</strong><br/>
+          <strong>1) Superioridad simultánea:</strong> CatBoost optimizado superó a Regresión Logística en <strong>Recall (84.76% vs 83.68%)</strong>, <strong>F2 (0.7352 vs 0.7341)</strong>, <strong>ROC-AUC (0.8470 vs 0.8448)</strong>, <strong>Brier Score (0.1731 vs 0.1739)</strong> y <strong>redujo la latencia a la mitad (13.15 ms vs 26.01 ms)</strong>.<br/>
+          <strong>2) Interacciones no lineales:</strong> Captura combinaciones complejas entre variables (ej. <em>Fibra Óptica + Cargo Mensual alto + Sin Soporte Técnico</em>) que un modelo lineal no ve.<br/>
+          <strong>3) Explicabilidad exacta:</strong> Permite explicabilidad exacta y ultrarrápida con <code>TreeExplainer</code> de <strong>SHAP</strong>.
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <div class="qa-question">
+          <span>Pregunta 2: ¿Cómo evitaron que ADASYN contaminara la validación (Data Leakage)?</span>
+        </div>
+        <div class="qa-answer">
+          "Separamos primero el <strong>20% de test estratificado</strong> (intocable). Luego, tanto en la validación cruzada <strong>5-Fold CV</strong> como en la búsqueda evolutiva con <strong>Optuna / NSGA-III</strong>, <strong>ADASYN se aplica únicamente sobre los índices de entrenamiento de cada fold</strong>, jamás antes de dividir ni sobre el conjunto de prueba."
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAPOSITIVA 7: PREGUNTAS OPERATIVAS ==================== -->
+    <section class="slide">
+      <header class="slide-header">
+        <div>
+          <div class="slide-tag">Operación y Despliegue</div>
+          <h2 class="slide-title">7. Eficiencia Comercial e Integración en Producción</h2>
+        </div>
+        <div class="slide-brand-mini">
+          <svg width="28" height="28" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="9" fill="#0D253D"/>
+            <path d="M8 27l8-9 6 6 10-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="12" r="3.2" fill="#3B9BFF"/>
+          </svg>
+          <span>RetenTel AI</span>
+        </div>
+      </header>
+
+      <div class="qa-box">
+        <div class="qa-question">
+          <span>Pregunta 3: ¿Cómo evitan dar descuentos a clientes que no se iban a ir (falsos positivos)?</span>
+        </div>
+        <div class="qa-answer">
+          <strong>Con dos mecanismos de protección comercial:</strong><br/>
+          <strong>1) Deslizador de Umbral de Alerta interactivo (<code>views/calidad.py</code>):</strong> Permite a finanzas ajustar en tiempo real el equilibrio exacto entre volumen de campaña y presupuesto disponible.<br/>
+          <strong>2) Motor Contrafactual que protege el ARPU:</strong> Nuestro motor no regala descuentos por defecto, sino <strong>mejoras estructurales de fidelización</strong> (migración a plan anual o inclusión de soporte/seguridad) que fidelizan al cliente sin destruir el ingreso mensual.
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <div class="qa-question">
+          <span>Pregunta 4: ¿Qué tan difícil es integrar esto con nuestro CRM actual?</span>
+        </div>
+        <div class="qa-answer">
+          "El modelo ganador pesa apenas <strong>19 KB</strong> y procesa <strong>1,000 clientes en 13.15 milisegundos</strong> en CPU estándar sin requerir GPUs costosas. Además, ya está contenedorizado en <code>Dockerfile</code> y conectado a envío transaccional de campañas vía <strong>SMTP</strong>."
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de navegación inferior -->
+  <footer class="footer-nav">
+    <div class="nav-left">
+      <strong id="slide-counter">Diapositiva 1 / 8</strong>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <span>Usa las flechas Izquierda / Derecha del teclado para avanzar</span>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-nav" onclick="prevSlide()">Anterior</button>
+      <button class="btn-nav" onclick="nextSlide()">Siguiente</button>
+      <button class="btn-nav" onclick="toggleFullScreen()">Pantalla Completa</button>
+      <button class="btn-nav" onclick="window.print()">Exportar PDF</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('slide-counter');
+    const progress = document.getElementById('progress-bar');
+    let current = 0;
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      current = index;
+      counter.textContent = `Diapositiva ${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+      }
+    });
+  </script>
+</body>
+</html>

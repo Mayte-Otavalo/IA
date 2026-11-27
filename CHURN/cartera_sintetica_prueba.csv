@@ -1,0 +1,26 @@
+customerID,nombre,correo,gender,SeniorCitizen,Partner,Dependents,tenure,PhoneService,MultipleLines,InternetService,OnlineSecurity,OnlineBackup,DeviceProtection,TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges,TotalCharges
+SYN-0001,Mayte Otavalo,mayteotavalo@gmail.com,Female,0,No,No,1,Yes,Yes,Fiber optic,No,No,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,99.75,99.75
+SYN-0002,Jaher Herrera,jaherherrera2004@gmail.com,Male,0,No,No,2,Yes,Yes,Fiber optic,No,No,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,96.40,192.80
+SYN-0003,Carlos Mendoza,carlos.mendoza@example.com,Male,1,No,No,3,Yes,Yes,Fiber optic,No,No,No,No,Yes,No,Month-to-month,Yes,Electronic check,85.50,256.50
+SYN-0004,Valeria Torres,valeria.torres@example.com,Female,0,No,No,4,Yes,No,Fiber optic,No,No,No,No,No,Yes,Month-to-month,Yes,Electronic check,79.90,319.60
+SYN-0005,Andrés Salazar,andres.salazar@example.com,Male,1,Yes,No,2,Yes,Yes,Fiber optic,No,Yes,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,101.20,202.40
+SYN-0006,Camila Paredes,camila.paredes@example.com,Female,0,No,No,5,Yes,No,Fiber optic,No,No,Yes,No,Yes,No,Month-to-month,Yes,Electronic check,84.30,421.50
+SYN-0007,Jorge Villavicencio,jorge.villa@example.com,Male,0,No,No,6,Yes,Yes,Fiber optic,No,No,No,No,No,No,Month-to-month,Yes,Mailed check,75.15,450.90
+SYN-0008,Elena Espinoza,elena.espinoza@example.com,Female,1,No,No,1,Yes,No,DSL,No,No,No,No,No,No,Month-to-month,Yes,Electronic check,45.80,45.80
+SYN-0009,Sebastián Mora,sebastian.mora@example.com,Male,0,Yes,No,8,Yes,Yes,Fiber optic,No,Yes,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,98.60,788.80
+SYN-0010,Diana Cevallos,diana.cevallos@example.com,Female,0,No,No,10,Yes,No,Fiber optic,No,No,Yes,No,No,Yes,Month-to-month,Yes,Electronic check,85.00,850.00
+SYN-0011,Fernando Guzmán,fernando.guzman@example.com,Male,0,Yes,No,14,Yes,No,Fiber optic,Yes,No,No,No,Yes,No,Month-to-month,Yes,Bank transfer (automatic),84.75,1186.50
+SYN-0012,Gabriela Narváez,gabriela.narvaez@example.com,Female,0,Yes,Yes,18,Yes,Yes,DSL,No,Yes,No,No,Yes,No,Month-to-month,Yes,Electronic check,65.40,1177.20
+SYN-0013,Ricardo Peñafiel,ricardo.penafiel@example.com,Male,0,No,No,22,Yes,No,DSL,Yes,No,Yes,No,No,No,Month-to-month,No,Mailed check,55.20,1214.40
+SYN-0014,Paola Zambrano,paola.zambrano@example.com,Female,1,Yes,No,25,Yes,Yes,Fiber optic,Yes,Yes,No,No,Yes,No,One year,Yes,Electronic check,94.60,2365.00
+SYN-0015,Mateo Palacios,mateo.palacios@example.com,Male,0,Yes,Yes,30,Yes,No,Fiber optic,Yes,No,Yes,Yes,No,Yes,One year,Yes,Credit card (automatic),93.80,2814.00
+SYN-0016,Lucía Viteri,lucia.viteri@example.com,Female,0,No,No,16,No,No phone service,DSL,No,Yes,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,49.95,799.20
+SYN-0017,Santiago Cordero,santiago.cordero@example.com,Male,0,Yes,Yes,36,Yes,Yes,DSL,Yes,Yes,Yes,No,No,No,One year,No,Bank transfer (automatic),64.50,2322.00
+SYN-0018,Natalia Reyes,natalia.reyes@example.com,Female,0,Yes,Yes,42,Yes,No,DSL,Yes,Yes,No,Yes,No,No,One year,No,Credit card (automatic),60.10,2524.20
+SYN-0019,David Benítez,david.benitez@example.com,Male,0,Yes,No,48,Yes,Yes,Fiber optic,Yes,Yes,Yes,Yes,Yes,Yes,Two year,No,Bank transfer (automatic),112.40,5395.20
+SYN-0020,Alejandra Rosero,alejandra.rosero@example.com,Female,0,Yes,Yes,54,Yes,No,DSL,Yes,Yes,Yes,Yes,No,No,Two year,No,Credit card (automatic),66.25,3577.50
+SYN-0021,Esteban Aguirre,esteban.aguirre@example.com,Male,0,Yes,Yes,60,Yes,Yes,DSL,Yes,Yes,Yes,Yes,Yes,Yes,Two year,No,Bank transfer (automatic),88.90,5334.00
+SYN-0022,Mónica Alarcón,monica.alarcon@example.com,Female,0,Yes,Yes,65,Yes,No,No,No internet service,No internet service,No internet service,No internet service,No internet service,No internet service,Two year,No,Credit card (automatic),20.15,1309.75
+SYN-0023,Daniel Orellana,daniel.orellana@example.com,Male,0,Yes,No,70,Yes,Yes,No,No internet service,No internet service,No internet service,No internet service,No internet service,No internet service,Two year,No,Bank transfer (automatic),24.80,1736.00
+SYN-0024,Verónica Jaramillo,veronica.jaramillo@example.com,Female,0,Yes,Yes,72,Yes,Yes,DSL,Yes,Yes,Yes,Yes,Yes,Yes,Two year,No,Credit card (automatic),90.50,6516.00
+SYN-0025,Hugo Velasco,hugo.velasco@example.com,Male,1,Yes,No,3,Yes,Yes,Fiber optic,No,No,No,No,Yes,Yes,Month-to-month,Yes,Electronic check,98.10,294.30

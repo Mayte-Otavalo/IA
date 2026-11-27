@@ -1,0 +1,309 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ==================== PAQUETES ====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{multicol}
+
+% ==================== TEMA Y COLORES ====================
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+% Paleta corporativa RetenTel AI
+\definecolor{NavyDark}{HTML}{061B31}
+\definecolor{BluePrimary}{HTML}{0A72EF}
+\definecolor{GreenSafe}{HTML}{108C3D}
+\definecolor{RedRisk}{HTML}{D92D20}
+\definecolor{AmberWarn}{HTML}{B45309}
+\definecolor{GraySoft}{HTML}{F4F6F9}
+\definecolor{TextMuted}{HTML}{475467}
+
+\setbeamercolor{palette primary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette secondary}{bg=BluePrimary,fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyDark,fg=white}
+\setbeamercolor{structure}{fg=NavyDark}
+\setbeamercolor{title}{fg=white,bg=NavyDark}
+\setbeamercolor{frametitle}{fg=white,bg=NavyDark}
+\setbeamercolor{block title}{bg=NavyDark,fg=white}
+\setbeamercolor{block body}{bg=GraySoft,fg=black}
+\setbeamercolor{block title alerted}{bg=RedRisk,fg=white}
+\setbeamercolor{block body alerted}{bg=GraySoft,fg=black}
+\setbeamercolor{block title example}{bg=GreenSafe,fg=white}
+\setbeamercolor{block body example}{bg=GraySoft,fg=black}
+
+% ==================== METADATOS ====================
+\title[RetenTel AI]{RetenTel AI: Plataforma Predictiva y Prescriptiva de Retención}
+\subtitle{Optimización Multiobjetivo NSGA-III, Balanceo ADASYN y Explicabilidad SHAP}
+\author[Equipo RetenTel AI]{Presentación ante Jurado Empresarial y Académico}
+\institute[Machine Learning]{Aprendizaje Automático --- Proyecto de Retención en Telecomunicaciones}
+\date{\today}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 0: PORTADA
+% ---------------------------------------------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 1: EL PROBLEMA Y LA PROPUESTA DE VALOR
+% ---------------------------------------------------------
+\begin{frame}{1. El Problema de Negocio: La Hemorragia por Abandono (Churn)}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.55\textwidth}
+            \begin{alertblock}{Impacto Real en la Base de Datos ($N = 7,043$)}
+                \begin{itemize}
+                    \item \textbf{Tasa de Abandono Anual:} \textcolor{RedRisk}{\textbf{26.54\%}} de pérdida de cartera.
+                    \item \textbf{Composición de la Cartera:} De los \textbf{7,043} clientes registrados, \textbf{5,174} permanecen activos y \textbf{1,869} abandonaron la empresa.
+                    \item \textbf{Ticket Promedio (ARPU):} Cada cliente aporta en promedio \textbf{\$64.76 USD/mes}.
+                    \item \textbf{Pérdida Directa Mensual:}
+                    \[
+                        1,869 \times \$64.76 \approx \textcolor{RedRisk}{\mathbf{\$121,040\text{ USD / mes}}}
+                    \]
+                    \item Equivalente a más de \textbf{\$1.45 millones USD/año} en ingresos recurrentes perdidos.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Distribución de Clientes}
+                \centering
+                \vspace{0.2cm}
+                \begin{tikzpicture}[scale=0.85]
+                    % Barra Retenidos
+                    \fill[GreenSafe] (0,1.2) rectangle (3.67,1.8);
+                    \node[anchor=west,font=\scriptsize\bfseries,text=white] at (0.1,1.5) {Retenidos: 5,174 (73.46\%)};
+                    % Barra Churn
+                    \fill[RedRisk] (0,0.3) rectangle (1.33,0.9);
+                    \node[anchor=west,font=\scriptsize\bfseries,text=NavyDark] at (1.4,0.6) {Abandono: 1,869 (26.54\%)};
+                \end{tikzpicture}
+                \vspace{0.1cm}
+            \end{block}
+
+            \begin{exampleblock}{Nuestra Solución: RetenTel AI}
+                ``Transformamos la retención de un \textbf{centro de costos reactivo} en un \textbf{motor prescriptivo y automatizado de protección de ingresos}.''
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 2: ¿POR QUÉ SE VAN LOS CLIENTES? (XAI / SHAP)
+% ---------------------------------------------------------
+\begin{frame}{2. ¿Por qué abandonan la empresa? (Diagnóstico con SHAP)}
+    Identificamos matemáticamente las causas raíz del abandono mediante \textbf{SHAP (\textit{TreeExplainer})} y su correlación con el riesgo de fuga:
+
+    \vspace{0.15cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \footnotesize
+            \begin{tabular}{lcr}
+                \toprule
+                \textbf{Factor Determinante (Variable)} & \textbf{Corr. SHAP} & \textbf{Efecto en Fuga} \\
+                \midrule
+                1. Servicio de Fibra Óptica & $+0.997$ & \textcolor{RedRisk}{\textbf{Aumenta riesgo $\uparrow$}} \\
+                2. Pago con Cheque Electrónico & $+0.995$ & \textcolor{RedRisk}{\textbf{Aumenta riesgo $\uparrow$}} \\
+                3. Facturación Electrónica (Sin papel) & $+0.993$ & \textcolor{RedRisk}{\textbf{Aumenta riesgo $\uparrow$}} \\
+                4. Cargo Mensual Elevado (\textit{MonthlyCharges}) & $+0.851$ & \textcolor{RedRisk}{\textbf{Aumenta riesgo $\uparrow$}} \\
+                \midrule
+                5. Antigüedad del Cliente (\textit{Tenure}) & $-0.865$ & \textcolor{GreenSafe}{\textbf{Protege / Retiene $\downarrow$}} \\
+                6. Contrato Anual (1 año) & $-0.958$ & \textcolor{GreenSafe}{\textbf{Protege / Retiene $\downarrow$}} \\
+                7. Contrato Bienal (2 años) & $-0.995$ & \textcolor{GreenSafe}{\textbf{Protege / Retiene $\downarrow$}} \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+
+        \begin{column}{0.41\textwidth}
+            \begin{block}{Impacto Relativo sobre la Fuga}
+                \centering
+                \vspace{0.1cm}
+                \begin{tikzpicture}[xscale=0.45, yscale=0.48, font=\scriptsize]
+                    % Eje central
+                    \draw[thick,NavyDark] (0,0) -- (0,6.5);
+
+                    % Factores que aumentan riesgo (Derecha - Rojo)
+                    \fill[RedRisk] (0,5.6) rectangle (4.5,6.2);
+                    \node[anchor=east] at (-0.1,5.9) {Contrato Mes a Mes};
+
+                    \fill[RedRisk] (0,4.7) rectangle (4.2,5.3);
+                    \node[anchor=east] at (-0.1,5.0) {Fibra Óptica};
+
+                    \fill[RedRisk] (0,3.8) rectangle (3.7,4.4);
+                    \node[anchor=east] at (-0.1,4.1) {Cheque Electrónico};
+
+                    \fill[RedRisk] (0,2.9) rectangle (3.1,3.5);
+                    \node[anchor=east] at (-0.1,3.2) {Cargo Mensual Alto};
+
+                    % Factores que reducen riesgo (Izquierda - Verde)
+                    \fill[GreenSafe] (-4.4,1.8) rectangle (0,2.4);
+                    \node[anchor=west] at (0.1,2.1) {Alta Antigüedad};
+
+                    \fill[GreenSafe] (-4.6,0.9) rectangle (0,1.5);
+                    \node[anchor=west] at (0.1,1.2) {Contrato 2 Años};
+
+                    \fill[GreenSafe] (-3.5,0.0) rectangle (0,0.6);
+                    \node[anchor=west] at (0.1,0.3) {Contrato 1 Año};
+                \end{tikzpicture}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 3: MODELOS EVALUADOS Y CAMPEÓN NSGA-III
+% ---------------------------------------------------------
+\begin{frame}{3. Selección del Modelo Ganador: CatBoost + NSGA-III}
+    Se compararon tres familias de arquitecturas. El ganador absoluto fue \textbf{CatBoost optimizado con el algoritmo evolutivo multiobjetivo NSGA-III} (Trial \#10 del Frente de Pareto):
+
+    \vspace{0.15cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.38\textwidth}
+            \begin{block}{4 Objetivos Simultáneos (NSGA-III)}
+                \begin{itemize}
+                    \item \textbf{F2-Score} $\rightarrow$ \textcolor{GreenSafe}{\textbf{Maximizar}} ($0.7352$)
+                    \item \textbf{ROC-AUC} $\rightarrow$ \textcolor{GreenSafe}{\textbf{Maximizar}} ($0.8470$)
+                    \item \textbf{Latencia} $\rightarrow$ \textcolor{BluePrimary}{\textbf{Minimizar}} ($13.15\text{ ms}$)
+                    \item \textbf{Tamaño} $\rightarrow$ \textcolor{BluePrimary}{\textbf{Minimizar}} ($19.0\text{ KB}$)
+                \end{itemize}
+            \end{block}
+            \footnotesize
+            \textbf{Hiperparámetros ganadores:}\\
+            \texttt{depth=3}, \texttt{iterations=125},\\
+            \texttt{learning\_rate=0.032}, \texttt{l2\_leaf\_reg=9.18}
+        \end{column}
+
+        \begin{column}{0.59\textwidth}
+            \centering
+            \footnotesize
+            \begin{tabular}{lcccc}
+                \toprule
+                \textbf{Modelo Evaluado} & \textbf{Recall} & \textbf{F2-Score} & \textbf{ROC-AUC} & \textbf{Latencia / Peso} \\
+                \midrule
+                \textbf{CatBoost + NSGA-III} & \textbf{84.76\%} & \textbf{0.7352} & \textbf{0.8470} & \textbf{13.15 ms / 19.0 KB} \\
+                Regresión Logística & 83.68\% & 0.7341 & 0.8448 & 26.01 ms / 2.6 KB \\
+                CatBoost Base & 80.00\% & 0.7195 & 0.8428 & 28.68 ms / 44.8 KB \\
+                TabPFN (Transformer) & 34.31\% & 0.3778 & 0.8222 & 11,965 ms / 798 MB \\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{0.2cm}
+            \begin{exampleblock}{Ventaja Competitiva en Producción}
+                Supera a todos los modelos en captura de desertores (\textbf{84.76\% Recall}) reduciendo a la mitad la latencia y el peso frente al CatBoost estándar.
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 4: EL DILEMA DE LA RETENCIÓN Y ADASYN
+% ---------------------------------------------------------
+\begin{frame}{4. El Dilema Comercial y la Detección de Casos Difíciles (ADASYN)}
+    \begin{alertblock}{El Problema Crítico en Retención}
+        Sin un modelo especializado, la empresa enfrenta tres riesgos graves:
+        \begin{enumerate}
+            \item \textbf{No beneficiar} a un cliente que de verdad se va a ir (fuga no detectada = pérdida de \$64.76/mes).
+            \item \textbf{Molestar} innecesariamente a un cliente fiel que no pensaba irse.
+            \item \textbf{Desperdiciar presupuesto} regalando descuentos a clientes sin riesgo real.
+        \end{enumerate}
+    \end{alertblock}
+
+    \vspace{0.1cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Solución 1: Balanceo Adaptativo ADASYN}
+                \begin{itemize}
+                    \item A diferencia del muestreo tradicional, \textbf{ADASYN} (\textit{Adaptive Synthetic Sampling}) genera datos sintéticos enfocados en los \textbf{casos frontera más difíciles de detectar}.
+                    \item Equilibra el entrenamiento de \textbf{1,495 a 4,122 casos de Churn} (contra 4,139 No-Churn) sin contaminar el conjunto de prueba.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{exampleblock}{Solución 2: Priorización de Recall y F2-Score}
+                \begin{itemize}
+                    \item Optimizamos \textbf{F2-Score} ($\beta=2$), que pondera el \textbf{Recall al doble que la Precisión}:
+                    \[
+                        F_2 = \frac{5 \cdot \text{Precision} \cdot \text{Recall}}{4 \cdot \text{Precision} + \text{Recall}} = \mathbf{0.7352}
+                    \]
+                    \item Capturamos \textbf{317 de los 374 desertores reales} en el conjunto de prueba (\textbf{84.76\% Recall}).
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 5: CALIBRACIÓN PROBABILÍSTICA (BRIER SCORE) Y PRESCRIPCIÓN
+% ---------------------------------------------------------
+\begin{frame}{5. Confiabilidad Probabilística (Brier Score) y Acción Prescriptiva}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Auditoría de Calibración: Brier Score = 0.1731}
+                \[
+                    \text{Brier Score} = \frac{1}{N}\sum_{i=1}^{N}(p_i - y_i)^2 = \mathbf{0.1731}
+                \]
+                \begin{itemize}
+                    \item ``Auditamos la calidad de las probabilidades con un \textbf{Brier Score de 0.1731}, garantizando que cuando el modelo dice \textbf{`80\% de riesgo'}, esa probabilidad está matemáticamente \textbf{calibrada con la realidad} (8 de cada 10 clientes con ese puntaje efectivamente abandonan).''
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.45\textwidth}
+            \begin{exampleblock}{De la Probabilidad a la Acción}
+                \begin{itemize}
+                    \item \textbf{Umbral Operativo Ajustable:} Control interactivo (40\% por defecto) para alinear alertas con presupuesto.
+                    \item \textbf{Motor Contrafactual (\textit{What-If}):} Prescribe el cambio mínimo (ej. migrar a plan anual o incluir soporte técnico) sin quemar margen a ciegas.
+                    \item \textbf{Campaña SMTP Automática:} Envío directo de planes personalizados a clientes en riesgo.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 6: DEFENSA ANTE EL JURADO ACADÉMICO (Q&A)
+% ---------------------------------------------------------
+\begin{frame}{6. Defensa Técnica ante el Jurado Académico}
+    \begin{block}{¿Por qué eligieron CatBoost + NSGA-III si Regresión Logística tenía un F2 parecido (0.7341 vs 0.7352)?}
+        \textbf{Tres razones técnicas fundamentales:}
+        \begin{enumerate}
+            \item \textbf{Superioridad en todas las métricas clave:} CatBoost optimizado superó a Regresión Logística en \textbf{Recall} ($84.76\%$ vs $83.68\%$), \textbf{F2-Score} ($0.7352$ vs $0.7341$), \textbf{ROC-AUC} ($0.8470$ vs $0.8448$), \textbf{Brier Score} ($0.1731$ vs $0.1739$) y \textbf{redujo la latencia a la mitad} ($13.15\text{ ms}$ vs $26.01\text{ ms}$).
+            \item \textbf{Interacciones no lineales complejas:} Captura combinaciones críticas (ej. \textit{Fibra Óptica + Cargo Mensual alto + Sin Soporte Técnico}) que un modelo lineal no puede representar de forma nativa.
+            \item \textbf{Explicabilidad exacta:} Permite cálculo exacto y ultrarrápido de valores SHAP mediante \texttt{TreeExplainer}.
+        \end{enumerate}
+    \end{block}
+
+    \begin{exampleblock}{¿Cómo evitaron que ADASYN contaminara la validación (\textit{Data Leakage})?}
+        ``Separamos primero el \textbf{20\% de test} estratificado. Luego, tanto en la validación cruzada (\textbf{5-Fold CV}) como en la búsqueda con \textbf{Optuna/NSGA-III}, ADASYN se aplica \textbf{únicamente sobre los índices de entrenamiento de cada fold}, jamás antes de dividir ni sobre el conjunto de prueba.''
+    \end{exampleblock}
+\end{frame}
+
+% ---------------------------------------------------------
+% DIAPOSITIVA 7: DEFENSA ANTE EL JURADO EMPRESARIAL (Q&A)
+% ---------------------------------------------------------
+\begin{frame}{7. Defensa Comercial y Operativa ante el Jurado Empresarial}
+    \begin{block}{¿Cómo evitan dar descuentos a clientes que no se iban a ir (Falsos Positivos)?}
+        \textbf{Con dos mecanismos de protección de margen:}
+        \begin{enumerate}
+            \item \textbf{Deslizador de Umbral de Alerta Interactivo (\texttt{views/calidad.py}):} Permite a la dirección financiera ajustar en tiempo real el equilibrio exacto entre volumen de campaña, precisión y presupuesto disponible.
+            \item \textbf{Motor Contrafactual sin destrucción de ARPU:} El sistema no regala descuentos por defecto; prescribe \textbf{mejoras estructurales de fidelización} (migración a contrato anual, activación de soporte técnico o pago automático) que retienen al cliente protegiendo la tarifa mensual.
+        \end{enumerate}
+    \end{block}
+
+    \begin{exampleblock}{¿Qué tan difícil y costoso es integrar esto con nuestro CRM actual?}
+        ``El modelo ganador pesa apenas \textbf{19 KB} y procesa \textbf{1,000 clientes en 13.15 milisegundos} en CPU estándar, sin requerir GPUs costosas. Además, ya se encuentra contenedorizado en \texttt{Dockerfile} y conectado a despacho transaccional de campañas por correo vía \textbf{SMTP}.''
+    \end{exampleblock}
+\end{frame}
+
+\end{document}
